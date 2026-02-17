@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Diamond – Smart Random Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --accent: #4fd1c5;
+      --accent-soft: rgba(79, 209, 197, 0.15);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --border: #1f2933;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111827 0, #020617 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      background: linear-gradient(135deg, #020617 0, #020617 40%, #020617 100%);
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.9);
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background: radial-gradient(circle at top left, #111827 0, #020617 60%);
+      border-right: 1px solid rgba(148, 163, 184, 0.15);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: conic-gradient(
+        from 180deg,
+        #22d3ee,
+        #4f46e5,
+        #a855f7,
+        #22d3ee
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0b1020;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+    }
+
+    .logo-text-main {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+
+    .logo-text-sub {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 60%);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 14px 14px 12px;
+    }
+
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #4f46e5, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 18px;
+      border: 2px solid rgba(79, 209, 197, 0.5);
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .profile-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .profile-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      background: #020617;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 7px 9px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(79, 209, 197, 0.4);
+      background: #020617;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 50px;
+      max-height: 120px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      transition: all 0.15s;
+    }
+
+    .chip.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.12s ease,
+        background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22d3ee, #4f46e5);
+      color: #0b1020;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.6);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.1);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+    }
+
+    .pill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .pill strong {
+      color: var(--accent);
+    }
+
+    .history-list {
+      max-height: 160px;
+      overflow-y: auto;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-item span {
+      color: var(--muted);
+    }
+
+    .history-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(79, 209, 197, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(79, 209, 197, 0.5);
+    }
+
+    .main {
+      padding: 18px 20px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .headline {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .headline span {
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .subhead {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .mode-pill strong {
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+      height: calc(100% - 40px);
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+
+    .video-card,
+    .chat-card {
+      background: radial-gradient(circle at top left, #020617 0, #020617 60%);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 260px;
+    }
+
+    .video-header,
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .video-wrapper {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #020617 0, #000 60%);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      flex: 1;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .video-overlay-message {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .video-overlay-message.visible {
+      display: inline-flex;
+    }
+
+    .video-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .video-status {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .video-status span {
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-body {
+      flex: 1;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 260px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .msg.me {
+      margin-left: auto;
+      background: linear-gradient(135deg, #22d3ee, #4f46e5);
+      color: #0b1020;
+      border-bottom-right-radius: 2px;
+    }
+
+    .msg.them {
+      margin-right: auto;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      border-bottom-left-radius: 2px;
+      color: var(--text);
+    }
+
+    .msg.system {
+      margin: 0 auto;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+      margin-right: 4px;
+    }
+
+    .small-link {
+      font-size: 11px;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .small-link:hover {
+      color: var(--accent);
+    }
+
+    .error-text {
+      font-size: 11px;
+      color: var(--danger);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo-row">
+        <div class="logo">
+          <div class="logo-icon">◆</div>
+          <div>
+            <div class="logo-text-main">Diamond</div>
+            <div class="logo-text-sub">Where real connections shine</div>
+          </div>
+        </div>
+        <div class="status-pill" id="status-pill">Idle</div>
+      </div>
+
+      <div class="section-title">Profile</div>
+      <div class="card profile-card">
+        <div class="profile-row">
+          <div class="avatar" id="avatar">U</div>
+          <div class="profile-meta">
+            <div class="profile-name" id="profile-name">Guest</div>
+            <div class="profile-sub" id="profile-sub">
+              Not matched • Ready to explore
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="username">Display name</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="Choose a name (e.g. Nova, Pixel, Luna)"
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="bio">Short bio</label>
+          <textarea
+            id="bio"
+            placeholder="Optional: say something about yourself."
+          ></textarea>
+        </div>
+
+        <div class="input-group">
+          <label>Interests</label>
+          <div class="chips" id="interest-chips">
+            <!-- Filled by JS -->
+          </div>
+          <small class="small-link" id="clear-interests">
+            Clear selected interests
+          </small>
+        </div>
+
+        <div class="pill-row">
+          <div class="pill">
+            <strong id="interest-count">0</strong> interests selected
+          </div>
+          <button class="btn btn-sm btn-primary" id="save-profile">
+            Save profile
+          </button>
+        </div>
+        <div class="error-text" id="profile-error" style="display: none"></div>
+      </div>
+
+      <div class="section-title">History</div>
+      <div class="card">
+        <div class="history-list" id="history-list">
+          <!-- Filled by JS -->
+        </div>
+        <div class="pill-row" style="margin-top: 10px">
+          <span class="small-link" id="clear-history">Clear history</span>
+          <span class="pill">
+            Stored locally • <strong>Private</strong>
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="top-bar">
+        <div class="top-left">
+          <div class="headline">
+            Find someone who actually <span>gets</span> you.
+          </div>
+          <div class="subhead">
+            Diamond matches you by interests and keeps trolls, black screens, and
+            ghosts out of your way.
+          </div>
+        </div>
+        <div class="top-right">
+          <div class="mode-pill">
+            Mode: <strong>Interest Match</strong>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="toggle-anon">
+            Anonymous: <span id="anon-label">Off</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- VIDEO / MATCH AREA -->
+        <section class="video-card">
+          <div class="video-header">
+            <span>Video session</span>
+            <span id="match-label">Not connected</span>
+          </div>
+          <div class="video-wrapper">
+            <video id="local-video" autoplay playsinline muted></video>
+            <div class="video-overlay">
+              <div
+                class="video-overlay-message"
+                id="black-screen-warning"
+              >
+                ⚠ Camera looks empty or too dark. Adjust your view to stay
+                visible.
+              </div>
+            </div>
+          </div>
+          <div class="video-footer">
+            <div class="video-status" id="video-status">
+              <span>Camera off</span> • Not searching
+            </div>
+            <div class="controls">
+              <button class="btn btn-ghost btn-sm" id="toggle-camera">
+                Turn camera on
+              </button>
+              <button class="btn btn-primary btn-sm" id="start-match">
+                Start matching
+              </button>
+              <button class="btn btn-danger btn-sm" id="disconnect" disabled>
+                Disconnect
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAT AREA -->
+        <section class="chat-card">
+          <div class="chat-header">
+            <span>Chat</span>
+            <span id="chat-status">Waiting for match…</span>
+          </div>
+          <div class="chat-body" id="chat-body">
+            <!-- Messages -->
+          </div>
+          <div class="chat-input-row">
+            <input
+              type="text"
+              id="chat-input"
+              placeholder="Type a message…"
+              disabled
+            />
+            <button class="btn btn-primary btn-sm" id="send-btn" disabled>
+              Send
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // -----------------------------
+    // BASIC STATE
+    // -----------------------------
+    const defaultInterests = [
+      "Gaming",
+      "Music",
+      "Anime",
+      "Tech",
+      "Fitness",
+      "Movies",
+      "Art",
+      "Coding",
+      "Travel",
+      "Books",
+      "Sports",
+      "Fashion",
+    ];
+
+    const state = {
+      username: "Guest",
+      bio: "",
+      interests: [],
+      anonymous: false,
+      matching: false,
+      connected: false,
+      cameraOn: false,
+      history: [],
+      stream: null,
+      blackScreenDetected: false,
+    };
+
+    // -----------------------------
+    // ELEMENTS
+    // -----------------------------
+    const avatarEl = document.getElementById("avatar");
+    const profileNameEl = document.getElementById("profile-name");
+    const profileSubEl = document.getElementById("profile-sub");
+    const usernameInput = document.getElementById("username");
+    const bioInput = document.getElementById("bio");
+    const interestChipsEl = document.getElementById("interest-chips");
+    const interestCountEl = document.getElementById("interest-count");
+    const saveProfileBtn = document.getElementById("save-profile");
+    const profileErrorEl = document.getElementById("profile-error");
+    const clearInterestsLink = document.getElementById("clear-interests");
+
+    const historyListEl = document.getElementById("history-list");
+    const clearHistoryLink = document.getElementById("clear-history");
+
+    const statusPillEl = document.getElementById("status-pill");
+    const anonToggleBtn = document.getElementById("toggle-anon");
+    const anonLabelEl = document.getElementById("anon-label");
+
+    const localVideo = document.getElementById("local-video");
+    const videoStatusEl = document.getElementById("video-status");
+    const blackScreenWarningEl = document.getElementById(
+      "black-screen-warning"
+    );
+    const toggleCameraBtn = document.getElementById("toggle-camera");
+    const startMatchBtn = document.getElementById("start-match");
+    const disconnectBtn = document.getElementById("disconnect");
+    const matchLabelEl = document.getElementById("match-label");
+
+    const chatBodyEl = document.getElementById("chat-body");
+    const chatInputEl = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-btn");
+    const chatStatusEl = document.getElementById("chat-status");
+
+    // -----------------------------
+    // LOCAL STORAGE HELPERS
+    // -----------------------------
+    const STORAGE_KEY = "diamond_profile_v1";
+    const HISTORY_KEY = "diamond_history_v1";
+
+    function loadProfileFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        state.username = data.username || "Guest";
+        state.bio = data.bio || "";
+        state.interests = Array.isArray(data.interests) ? data.interests : [];
+        state.anonymous = !!data.anonymous;
+      } catch (e) {
+        console.warn("Failed to load profile", e);
+      }
+    }
+
+    function saveProfileToStorage() {
+      const data = {
+        username: state.username,
+        bio: state.bio,
+        interests: state.interests,
+        anonymous: state.anonymous,
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadHistoryFromStorage() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data)) {
+          state.history = data;
+        }
+      } catch (e) {
+        console.warn("Failed to load history", e);
+      }
+    }
+
+    function saveHistoryToStorage() {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+    }
+
+    // -----------------------------
+    // UI RENDERING
+    // -----------------------------
+    function renderProfile() {
+      const displayName = state.anonymous ? "Anonymous" : state.username;
+      profileNameEl.textContent = displayName || "Guest";
+      avatarEl.textContent = (displayName || "G").charAt(0).toUpperCase();
+      profileSubEl.textContent = state.connected
+        ? "In a conversation"
+        : state.matching
+        ? "Searching for a match…"
+        : "Not matched • Ready to explore";
+
+      usernameInput.value = state.username === "Guest" ? "" : state.username;
+      bioInput.value = state.bio || "";
+      interestCountEl.textContent = state.interests.length;
+      anonLabelEl.textContent = state.anonymous ? "On" : "Off";
+    }
+
+    function renderInterests() {
+      interestChipsEl.innerHTML = "";
+      defaultInterests.forEach((interest) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.textContent = interest;
+        if (state.interests.includes(interest)) {
+          chip.classList.add("selected");
+        }
+        chip.addEventListener("click", () => {
+          toggleInterest(interest);
+        });
+        interestChipsEl.appendChild(chip);
+      });
+      interestCountEl.textContent = state.interests.length;
+    }
+
+    function renderHistory() {
+      historyListEl.innerHTML = "";
+      if (!state.history.length) {
+        const empty = document.createElement("div");
+        empty.className = "history-item";
+        empty.innerHTML =
+          '<span>No conversations yet.</span><span class="history-tag">New</span>';
+        historyListEl.appendChild(empty);
+        return;
+      }
+
+      state.history
+        .slice()
+        .reverse()
+        .forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "history-item";
+          const left = document.createElement("span");
+          left.textContent = `${item.name} • ${item.interests.join(", ")}`;
+          const right = document.createElement("span");
+          right.className = "history-tag";
+          right.textContent = item.tag || "Good chat";
+          row.appendChild(left);
+          row.appendChild(right);
+          historyListEl.appendChild(row);
+        });
+    }
+
+    function renderStatus() {
+      if (state.connected) {
+        statusPillEl.textContent = "In chat";
+        statusPillEl.style.background = "rgba(34,197,94,0.12)";
+        statusPillEl.style.color = "#4ade80";
+        statusPillEl.style.borderColor = "rgba(34,197,94,0.4)";
+      } else if (state.matching) {
+        statusPillEl.textContent = "Matching…";
+        statusPillEl.style.background = "rgba(56,189,248,0.12)";
+        statusPillEl.style.color = "#7dd3fc";
+        statusPillEl.style.borderColor = "rgba(56,189,248,0.5)";
+      } else {
+        statusPillEl.textContent = "Idle";
+        statusPillEl.style.background = "rgba(148,163,184,0.12)";
+        statusPillEl.style.color = "#e5e7eb";
+        statusPillEl.style.borderColor = "rgba(148,163,184,0.5)";
+      }
+
+      if (!state.cameraOn) {
+        videoStatusEl.innerHTML = "<span>Camera off</span> • " +
+          (state.matching ? "Searching…" : "Not searching");
+      } else {
+        videoStatusEl.innerHTML =
+          "<span>Camera on</span> • " +
+          (state.matching ? "Searching…" : state.connected ? "In chat" : "Ready");
+      }
+
+      matchLabelEl.textContent = state.connected
+        ? "Connected to a match"
+        : state.matching
+        ? "Searching for someone…"
+        : "Not connected";
+
+      chatStatusEl.textContent = state.connected
+        ? "You’re chatting with a match."
+        : state.matching
+        ? "Looking for someone who shares your interests…"
+        : "Waiting for match…";
+
+      startMatchBtn.textContent = state.matching ? "Matching…" : "Start matching";
+      startMatchBtn.disabled = state.matching || !state.cameraOn;
+      disconnectBtn.disabled = !state.connected && !state.matching;
+      toggleCameraBtn.textContent = state.cameraOn
+        ? "Turn camera off"
+        : "Turn camera on";
+
+      chatInputEl.disabled = !state.connected;
+      sendBtn.disabled = !state.connected;
+    }
+
+    function addMessage(text, type = "system") {
+      const msg = document.createElement("div");
+      msg.className = "msg " + type;
+      msg.textContent = text;
+      chatBodyEl.appendChild(msg);
+      chatBodyEl.scrollTop = chatBodyEl.scrollHeight;
+    }
+
+    // -----------------------------
+    // INTERESTS
+    // -----------------------------
+    function toggleInterest(interest) {
+      const idx = state.interests.indexOf(interest);
+      if (idx === -1) {
+        state.interests.push(interest);
+      } else {
+        state.interests.splice(idx, 1);
+      }
+      renderInterests();
+      renderProfile();
+      saveProfileToStorage();
+    }
+
+    clearInterestsLink.addEventListener("click", () => {
+      state.interests = [];
+      renderInterests();
+      renderProfile();
+      saveProfileToStorage();
+    });
+
+    // -----------------------------
+    // PROFILE SAVE
+    // -----------------------------
+    saveProfileBtn.addEventListener("click", () => {
+      const name = usernameInput.value.trim();
+      if (!name) {
+        profileErrorEl.style.display = "block";
+        profileErrorEl.textContent = "Please choose a display name.";
+        return;
+      }
+      profileErrorEl.style.display = "none";
+      state.username = name;
+      state.bio = bioInput.value.trim();
+      saveProfileToStorage();
+      renderProfile();
+      addMessage("Profile updated.", "system");
+    });
+
+    anonToggleBtn.addEventListener("click", () => {
+      state.anonymous = !state.anonymous;
+      saveProfileToStorage();
+      renderProfile();
+    });
+
+    // -----------------------------
+    // CAMERA HANDLING + BLACK SCREEN CHECK
+    // -----------------------------
+    let blackScreenCheckInterval = null;
+
+    async function startCamera() {
+      if (state.cameraOn) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+        state.stream = stream;
+        localVideo.srcObject = stream;
+        state.cameraOn = true;
+        startBlackScreenDetection();
+        renderStatus();
+      } catch (e) {
+        console.error("Camera error", e);
+        addMessage(
+          "Could not access camera. Check permissions and try again.",
+          "system"
+        );
+      }
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach((t) => t.stop());
+        state.stream = null;
+      }
+      localVideo.srcObject = null;
+      state.cameraOn = false;
+      stopBlackScreenDetection();
+      blackScreenWarningEl.classList.remove("visible");
+      renderStatus();
+    }
+
+    function startBlackScreenDetection() {
+      if (blackScreenCheckInterval) return;
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      blackScreenCheckInterval = setInterval(() => {
+        if (!localVideo.videoWidth || !localVideo.videoHeight) return;
+        canvas.width = localVideo.videoWidth;
+        canvas.height = localVideo.videoHeight;
+        ctx.drawImage(localVideo, 0, 0, canvas.width, canvas.height);
+        const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = frame.data;
+
+        let total = 0;
+        let darkPixels = 0;
+        const step = 4 * 10; // sample every 10th pixel
+
+        for (let i = 0; i < data.length; i += step) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const brightness = (r + g + b) / 3;
+          total++;
+          if (brightness < 25) darkPixels++;
+        }
+
+        const ratio = darkPixels / total;
+        const isBlackish = ratio > 0.8;
+
+        state.blackScreenDetected = isBlackish;
+        if (isBlackish) {
+          blackScreenWarningEl.classList.add("visible");
+        } else {
+          blackScreenWarningEl.classList.remove("visible");
+        }
+      }, 1200);
+    }
+
+    function stopBlackScreenDetection() {
+      if (blackScreenCheckInterval) {
+        clearInterval(blackScreenCheckInterval);
+        blackScreenCheckInterval = null;
+      }
+    }
+
+    toggleCameraBtn.addEventListener("click", () => {
+      if (!state.cameraOn) {
+        startCamera();
+      } else {
+        stopCamera();
+      }
+    });
+
+    // -----------------------------
+    // MATCHING (SIMULATED)
+    // -----------------------------
+    let fakeMatchTimeout = null;
+
+    function startMatching() {
+      if (!state.cameraOn) {
+        addMessage("Turn your camera on before matching.", "system");
+        return;
+      }
+      if (!state.interests.length) {
+        addMessage(
+          "Tip: add at least one interest for better matches.",
+          "system"
+        );
+      }
+      state.matching = true;
+      state.connected = false;
+      renderStatus();
+      addMessage("Searching for someone who shares your interests…", "system");
+
+      // Simulate a match after a delay
+      fakeMatchTimeout = setTimeout(() => {
+        connectToFakeMatch();
+      }, 2500 + Math.random() * 2000);
+    }
+
+    function connectToFakeMatch() {
+      state.matching = false;
+      state.connected = true;
+      renderStatus();
+
+      const fakeNameOptions = ["Nova", "Orion", "Echo", "Lyra", "Blaze", "Rin"];
+      const fakeName =
+        fakeNameOptions[Math.floor(Math.random() * fakeNameOptions.length)];
+      const sharedInterests =
+        state.interests.length > 0
+          ? state.interests.slice(0, 2)
+          : ["Chatting"];
+
+      addMessage(
+        `You’re now connected with ${fakeName}. Shared interests: ${sharedInterests.join(
+          ", "
+        )}.`,
+        "system"
+      );
+      addMessage("Hey! What brings you on Diamond today? :)", "them");
+
+      // Save to history
+      state.history.push({
+        name: fakeName,
+        interests: sharedInterests,
+        tag: "Matched",
+        ts: Date.now(),
+      });
+      saveHistoryToStorage();
+      renderHistory();
+    }
+
+    function disconnect() {
+      if (fakeMatchTimeout) {
+        clearTimeout(fakeMatchTimeout);
+        fakeMatchTimeout = null;
+      }
+      if (state.connected) {
+        addMessage("You disconnected from the chat.", "system");
+      } else if (state.matching) {
+        addMessage("Stopped searching for a match.", "system");
+      }
+      state.matching = false;
+      state.connected = false;
+      renderStatus();
+    }
+
+    startMatchBtn.addEventListener("click", () => {
+      if (!state.matching && !state.connected) {
+        startMatching();
+      }
+    });
+
+    disconnectBtn.addEventListener("click", () => {
+      disconnect();
+    });
+
+    // -----------------------------
+    // CHAT
+    // -----------------------------
+    function sendChatMessage() {
+      const text = chatInputEl.value.trim();
+      if (!text || !state.connected) return;
+      chatInputEl.value = "";
+      addMessage(text, "me");
+
+      // Simulated reply
+      setTimeout(() => {
+        if (!state.connected) return;
+        const replies = [
+          "Nice! Tell me more.",
+          "That’s actually really cool.",
+          "I feel the same way.",
+          "How long have you been into that?",
+          "Love that. Got any recommendations?",
+        ];
+        const reply = replies[Math.floor(Math.random() * replies.length)];
+        addMessage(reply, "them");
+      }, 900 + Math.random() * 1200);
+    }
+
+    sendBtn.addEventListener("click", sendChatMessage);
+    chatInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    // -----------------------------
+    // HISTORY CLEAR
+    // -----------------------------
+    clearHistoryLink.addEventListener("click", () => {
+      state.history = [];
+      saveHistoryToStorage();
+      renderHistory();
+    });
+
+    // -----------------------------
+    // INIT
+    // -----------------------------
+    function init() {
+      loadProfileFromStorage();
+      loadHistoryFromStorage();
+      renderInterests();
+      renderProfile();
+      renderHistory();
+      renderStatus();
+      addMessage(
+        "Welcome to Diamond. Set your profile, turn on your camera, and start matching.",
+        "system"
+      );
+    }
+
+    init();
+  </script>
+</body>
+</html>
